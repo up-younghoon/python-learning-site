@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comprehensive Introduction to Software Development & Python — AI Department</title>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171a23;
+      --panel-2: #1f2330;
+      --border: #2a2f3d;
+      --text: #e6e8ee;
+      --muted: #9aa3b2;
+      --accent: #6c8cff;
+      --accent-2: #4ad295;
+      --danger: #ff7b72;
+      --code-bg: #11131a;
+      --shadow: 0 8px 30px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      min-height: 100vh;
+    }
+    /* ── Sidebar Style ── */
+    aside {
+      width: 300px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand { font-size: 18px; font-weight: 800; letter-spacing: -.5px; margin-bottom: 4px; }
+    .brand span { color: var(--accent); }
+    .brand-sub { font-size: 11px; color: var(--muted); margin-bottom: 20px; }
+    
+    .progress-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 20px; }
+    .progress-label { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .progress-label b { color: var(--accent-2); }
+    .progress-track { height: 7px; background: #0a0c11; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg,var(--accent),var(--accent-2)); border-radius: 999px; transition: width .4s ease; }
+    
+    .nav-title { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: 1px; margin: 16px 0 8px; }
+    nav a {
+      display: flex; align-items: center; padding: 10px 12px; border-radius: 8px;
+      color: var(--text); text-decoration: none; font-size: 13px; margin-bottom: 4px;
+      transition: background .15s, color .15s;
+    }
+    nav a:hover { background: var(--panel-2); }
+    nav a.active { background: var(--accent); color: #fff; font-weight: 600; }
+    nav a .num { color: var(--muted); margin-right: 8px; font-variant-numeric: tabular-nums; width: 22px; }
+    nav a.active .num { color: rgba(255,255,255,.7); }
+    nav a .check { margin-left: auto; font-size: 13px; opacity: 0; transition: opacity .2s; }
+    nav a.done .check { opacity: 1; color: var(--accent-2); }
+    nav a.active.done .check { color: #d4ffe9; }
+    
+    .reset-progress { margin-top: 12px; font-size: 11px; color: var(--muted); background: none; border: none; cursor: pointer; text-decoration: underline; padding: 4px; width: 100%; text-align: left; }
+    .reset-progress:hover { color: var(--danger); }
+    
+    /* ── Main Layout ── */
+    main { flex: 1; padding: 40px 48px; max-width: 1000px; margin: 0 auto; width: 100%; overflow-y: auto; }
+    .status { font-size: 12px; color: var(--muted); margin-bottom: 24px; display: inline-flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #d6a93a; }
+    .dot.ready { background: var(--accent-2); }
+    
+    .lesson { display: none; animation: fade .25s ease; }
+    .lesson.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    
+    h1 { font-size: 28px; margin: 6px 0 14px; letter-spacing: -.5px; color: #fff; }
+    h2 { font-size: 19px; margin: 28px 0 12px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-size: 15px; margin: 18px 0 8px; color: var(--accent-2); }
+    .section-title { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 36px 0 12px; font-weight: bold; }
+    p { line-height: 1.7; color: #cdd2dc; }
+    .desc { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-bottom: 20px; }
+    .timetable { display: inline-block; background: rgba(108, 140, 255, 0.1); border: 1px solid var(--accent); color: var(--accent); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 6px; margin-bottom: 12px; }
+    
+    code.inline { background: var(--panel-2); padding: 2px 6px; border-radius: 6px; font-family: "Consolas", monospace; font-size: 13px; color: var(--accent-2); }
+    ul, ol { line-height: 1.8; color: #cdd2dc; padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    
+    /* ── Try It Yourself Editor ── */
+    .editor-wrap { margin-top: 14px; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow); }
+    .editor-head { display: flex; justify-content: space-between; align-items: center; background: var(--panel-2); padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    .editor-head .label { font-size: 12px; color: var(--muted); font-weight: bold; }
+    
+    textarea.code {
+      width: 100%; min-height: 160px; resize: vertical; border: none; outline: none;
+      background: var(--code-bg); color: #e6e8ee; padding: 16px;
+      font-family: "Consolas", monospace; font-size: 14px; line-height: 1.6; tab-size: 4; display: block;
+    }
+    
+    .btn-group { margin-top: 12px; text-align: right; }
+    .btn { border: none; cursor: pointer; border-radius: 8px; font-weight: 600; font-size: 13px; padding: 8px 16px; transition: transform .08s, background .15s; }
+    .btn:active { transform: scale(.97); }
+    .btn-run { background: var(--accent-2); color: #06281b; }
+    .btn-run:hover { background: #5fe0a6; }
+    .btn-reset { background: transparent; color: var(--muted); border: 1px solid var(--border); margin-right: 8px; }
+    .btn-reset:hover { color: var(--text); }
+    
+    .output { margin-top: 12px; background: #0a0c11; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-height: 60px; font-family: "Consolas", monospace; font-size: 13px; white-space: pre-wrap; line-height: 1.6; }
+    .output .ph { color: var(--muted); }
+    .output .err { color: var(--danger); }
+    .output .ok { color: var(--accent-2); font-weight: bold; }
+    
+    /* ── W3Schools Style Quiz Card ── */
+    .quiz-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    .quiz-q { font-weight: 600; margin-bottom: 14px; line-height: 1.6; color: #fff; font-size: 15px; }
+    .quiz-q .qnum { color: var(--accent); margin-right: 8px; }
+    .quiz-q pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin: 10px 0 0; font-family: "Consolas", monospace; font-size: 13px; color: #e6e8ee; white-space: pre-wrap; }
+    
+    .opt { display: flex; align-items: center; gap: 10px; padding: 11px 14px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 9px; cursor: pointer; font-size: 14px; transition: border-color .15s, background .15s; color: #cdd2dc; }
+    .opt:hover { border-color: var(--accent); background: var(--panel-2); }
+    .opt input { accent-color: var(--accent); width: 16px; height: 16px; flex-shrink: 0; }
+    .opt.correct { border-color: var(--accent-2); background: rgba(74,210,149,.1); color: var(--accent-2); font-weight: bold; }
+    .opt.wrong { border-color: var(--danger); background: rgba(255,123,114,.1); color: var(--danger); }
+    
+    .quiz-feedback { font-size: 13px; margin-top: 10px; min-height: 18px; line-height: 1.6; font-weight: 500; }
+    .quiz-feedback.ok { color: var(--accent-2); }
+    .quiz-feedback.no { color: var(--danger); }
+    
+    footer { color: var(--muted); font-size: 12px; margin-top: 60px; border-top: 1px solid var(--border); padding-top: 20px; text-align: center; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+  <aside>
+    <div class="brand">AI Dept. <span>Python Master</span> 🐍</div>
+    <div class="brand-sub">Basics of Software Development & Programming</div>
+    
+    <div class="progress-box">
+      <div class="progress-label"><span>Syllabus Progress</span><span><b id="progNum">0</b> / 13 Weeks</span></div>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+    
+    <div class="nav-title">13-Week Curriculum</div>
+    <nav id="nav">
+      <a href="#" class="active" data-lesson="0"><span class="num">W1</span>Architecture & SDLC<span class="check"> ✓ </span></a>
+      <a href="#" data-lesson="1"><span class="num">W2</span>Python Introduction<span class="check"> ✓ </span></a>
+      <a href="#" data-lesson="2"><span class="num">W3</span>Variables & Assignments<span class="check"> ✓ </span></a>
+      <a href="#" data-lesson="3"><span class="num">W4</span>Operators & Expressions<span class="check"> ✓ </span></a>
+      <a href="#" data-lesson="4"><span class="num">W5</span>Numbers & Booleans<span class="check"> ✓ </span></a>
+      <a href="#" data-lesson="5"><span class="num">W6</span>Strings & Indentation<span class="check"> ✓ </span></a>
+      <a href="#" data-lesson="6"><span class="num">W7</span>Standard I/O Systems<span class="check"> ✓ </span></a>
+      <a href="#" data-lesson="7"><span class="num">W8</span>If...Else Conditionals<span class="check"> ✓ </span></a>
+      <a href="#" data-lesson="8"><span class="num">W9</span>For Loops & Ranges<span class="check"> ✓ </span></a>
+      <a href="#" data-lesson="9"><span class="num">W10</span>While Loops & Control<span class="check"> ✓ </span></a>
+      <a href="#" data-lesson="10"><span class="num">W11</span>Function Basics<span class="check"> ✓ </span></a>
+      <a href="#" data-lesson="11"><span class="num">W12</span>Advanced Functions<span class="check"> ✓ </span></a>
+      <a href="#" data-lesson="12"><span class="num">W13</span>Standard Modules<span class="check"> ✓ </span></a>
+    </nav>
+    <button class="reset-progress" id="resetProgress">Reset Class Records</button>
+  </aside>
+
+  <main>
+    <div class="status">
+      <span class="dot" id="dot"></span>
+      <span id="statusText">Booting Python Engine inside Browser via Pyodide WASM...</span>
+    </div>
+
+    <section class="lesson active" data-lesson="0">
+      <div class="timetable">Week 1 — 4 Hours (Break 10 min/hr)</div>
+      <h1>Computer Architecture & Software Development Process</h1>
+      <div class="desc">
+        <h2>1. Computer Structure (Hardware vs. Software)</h2>
+        <p>A computer system is divided into physical components (<b>Hardware</b>: CPU, RAM, Storage, Input/Output devices) and instructions (<b>Software</b>: System/Application software) that direct the hardware.</p>
+        <h2>2. Programming Languages (Compiler vs. Interpreter)</h2>
+        <ul>
+          <li><b>Compiler:</b> Translates the entire code into machine code at once before execution (e.g., C, C++, Java). Execution is fast, but development loop is longer.</li>
+          <li><b>Interpreter:</b> Translates and runs code line-by-line at runtime (e.g., Python, JavaScript). Provides high flexibility and interactive debugging.</li>
+        </ul>
+        <h2>3. Software Development Life Cycle (SDLC)</h2>
+        <p>A systematic process for building high-quality software: <b>Requirement Analysis → System Design → Implementation (Coding) → Software Testing → Deployment & Maintenance.</b></p>
+      </div>
+      <div class="section-title">▶ W3Schools Style Practice (Try it Yourself)</div>
+      <div class="editor-wrap">
+        <div class="editor-head"><span class="label">Task: Click "Run Code" to execute Python inside your browser terminal.</span><span class="label">Python 3</span></div>
+        <textarea class="code" spellcheck="false" data-initial='print("System Initialization Complete: Hardware and Software are online.")'>print("System Initialization Complete: Hardware and Software are online.")</textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-reset">Reset</button>
+        <button class="btn btn-run">Run Code ▶</button>
+      </div>
+      <div class="output"><span class="ph">Click Run Code to see results.</span></div>
+      <div class="section-title">✏ Week 1 Comprehension Quiz</div>
+      <div class="quiz" data-lesson="0"></div>
+    </section>
+
+    <section class="lesson" data-lesson="1">
+      <div class="timetable">Week 2 — 4 Hours (Break 10 min/hr)</div>
+      <h1>Introduction to Python & Runtime Paradigms</h1>
+      <div class="desc">
+        <h2>1. Python Features & Popularity</h2>
+        <p>Python is a clean, highly readable, high-level language. It relies on a straightforward syntax that matches standard English, making it the premier language for Artificial Intelligence, Web Scraping, and Data Analytics.</p>
+        <h2>2. Methods to Run Python</h2>
+        <ul>
+          <li><b>Local Systems:</b> Downloading installers from <i>python.org</i> to set up an environment on a physical PC.</li>
+          <li><b>Cloud Servers:</b> Leveraging environments like Google Colab to write and run code via a remote Google server.</li>
+          <li><b>In-Browser Client:</b> Running directly inside web browsers using <b>Pyodide (WebAssembly)</b> without any remote compilation servers.</li>
+        </ul>
+      </div>
+      <div class="section-title">▶ W3Schools Style Practice (Try it Yourself)</div>
+      <div class="editor-wrap">
+        <div class="editor-head"><span class="label">Task: Change the text inside the quotes to your name and run it.</span><span class="label">Python 3</span></div>
+        <textarea class="code" spellcheck="false" data-initial='print("Welcome to Python via Pyodide Browser Engine!")'>print("Welcome to Python via Pyodide Browser Engine!")</textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-reset">Reset</button>
+        <button class="btn btn-run">Run Code ▶</button>
+      </div>
+      <div class="output"><span class="ph">Click Run Code to see results.</span></div>
+      <div class="section-title">✏ Week 2 Comprehension Quiz</div>
+      <div class="quiz" data-lesson="1"></div>
+    </section>
+
+    <section class="lesson" data-lesson="2">
+      <div class="timetable">Week 3 — 4 Hours (Break 10 min/hr)</div>
+      <h1>Python Variables & Direct Assignment</h1>
+      <div class="desc">
+        <h2>1. Creating Variables</h2>
+        <p>Variables are containers for storing data values. Unlike compiled languages, Python has no command for declaring a variable; it is created the moment you first assign a value to it using the <code class="inline">=</code> operator.</p>
+        <h2>2. Dynamic Typing & Casting</h2>
+        <p>Python variables can change type after they have been set. You can specify the data type of a variable through explicit <b>Casting</b> functions.</p>
+        <pre style="background:var(--code-bg); padding:10px; border-radius:6px; font-family:monospace; color:#fff;">x = str(3)    # x will be '3'
+y = int(3)    # y will be 3
+z = float(3)  # z will be 3.0</pre>
+      </div>
+      <div class="section-title">▶ W3Schools Style Practice (Try it Yourself)</div>
+      <div class="editor-wrap">
+        <div class="editor-head"><span class="label">Task: Calculate area using variables and print out the result.</span><span class="label">Python 3</span></div>
+        <textarea class="code" spellcheck="false" data-initial='width = 20
+height = 5
+area = width * height
+print("Calculated Area:", area)'>width = 20
+height = 5
+area = width * height
+print("Calculated Area:", area)</textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-reset">Reset</button>
+        <button class="btn btn-run">Run Code ▶</button>
+      </div>
+      <div class="output"><span class="ph">Click Run Code to see results.</span></div>
+      <div class="section-title">✏ Week 3 Comprehension Quiz</div>
+      <div class="quiz" data-lesson="2"></div>
+    </section>
+
+    <section class="lesson" data-lesson="3">
+      <div class="timetable">Week 4 — 4 Hours (Break 10 min/hr)</div>
+      <h1>Operators & Expressions</h1>
+      <div class="desc">
+        <h2>1. Python Arithmetic Operators</h2>
+        <p>Used with numeric values to perform common mathematical operations:</p>
+        <ul>
+          <li><code class="inline">+</code> (Addition), <code class="inline">-</code> (Subtraction), <code class="inline">*</code> (Multiplication), <code class="inline">/</code> (Division)</li>
+          <li><code class="inline">%</code> (Modulus - returns the remainder): e.g., <code class="inline">5 % 2</code> is <code class="inline">1</code></li>
+          <li><code class="inline">**</code> (Exponentiation - power): e.g., <code class="inline">2 ** 3</code> is <code class="inline">8</code></li>
+          <li><code class="inline">//</code> (Floor division - rounds down to nearest whole number): e.g., <code class="inline">7 // 2</code> is <code class="inline">3</code></li>
+        </ul>
+      </div>
+      <div class="section-title">▶ W3Schools Style Practice (Try it Yourself)</div>
+      <div class="editor-wrap">
+        <div class="editor-head"><span class="label">Task: Run and verify how modulus and floor division evaluate calculations.</span><span class="label">Python 3</span></div>
+        <textarea class="code" spellcheck="false" data-initial='a = 15
+b = 4
+print("Modulus remainder:", a % b)
+print("Floor division result:", a // b)
+print("Exponentiation power:", b ** 3)'>a = 15
+b = 4
+print("Modulus remainder:", a % b)
+print("Floor division result:", a // b)
+print("Exponentiation power:", b ** 3)</textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-reset">Reset</button>
+        <button class="btn btn-run">Run Code ▶</button>
+      </div>
+      <div class="output"><span class="ph">Click Run Code to see results.</span></div>
+      <div class="section-title">✏ Week 4 Comprehension Quiz</div>
+      <div class="quiz" data-lesson="3"></div>
+    </section>
+
+    <section class="lesson" data-lesson="4">
+      <div class="timetable">Week 5 — 4 Hours (Break 10 min/hr)</div>
+      <h1>Built-in Data Types: Numbers & Booleans</h1>
+      <div class="desc">
+        <h2>1. Python Numeric Categories</h2>
+        <p>There are three distinct numerical types built into Python:</p>
+        <ul>
+          <li><b>int:</b> Whole numbers, positive or negative, without decimals, of unlimited length.</li>
+          <li><b>float:</b> Floating-point numbers containing one or more decimals, or scientific notation numbers with an "e".</li>
+          <li><b>complex:</b> Complex numbers written with a <code class="inline">j</code> as the imaginary part (e.g., <code class="inline">3 + 5j</code>).</li>
+        </ul>
+        <h2>2. Boolean Logic State</h2>
+        <p>Booleans represent one of two values: <code class="inline">True</code> or <code class="inline">False</code>. They are often returned when evaluating expressions via comparison operators (<code class="inline">==</code>, <code class="inline">&gt;</code>, <code class="inline">&lt;</code>).</p>
+      </div>
+      <div class="section-title">▶ W3Schools Style Practice (Try it Yourself)</div>
+      <div class="editor-wrap">
+        <div class="editor-head"><span class="label">Task: Check the structural types resolved by Python using the type() function.</span><span class="label">Python 3</span></div>
+        <textarea class="code" spellcheck="false" data-initial='num1 = 10
+num2 = 10.5
+num3 = 2 + 4j
+is_active = (10 > 9)
+
+print(type(num1))
+print(type(num2))
+print(type(num3))
+print("Evaluation response:", is_active, type(is_active))'>num1 = 10
+num2 = 10.5
+num3 = 2 + 4j
+is_active = (10 > 9)
+
+print(type(num1))
+print(type(num2))
+print(type(num3))
+print("Evaluation response:", is_active, type(is_active))</textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-reset">Reset</button>
+        <button class="btn btn-run">Run Code ▶</button>
+      </div>
+      <div class="output"><span class="ph">Click Run Code to see results.</span></div>
+      <div class="section-title">✏ Week 5 Comprehension Quiz</div>
+      <div class="quiz" data-lesson="4"></div>
+    </section>
+
+    <section class="lesson" data-lesson="5">
+      <div class="timetable">Week 6 — 4 Hours (Break 10 min/hr)</div>
+      <h1>Strings, Comments, & Indentation Rules</h1>
+      <div class="desc">
+        <h2>1. Python Strings (str)</h2>
+        <p>Strings in python are surrounded by either single quotation marks, or double quotation marks. You can assign a multiline string to a variable by using three quotes.</p>
+        <h2>2. Comments Syntax</h2>
+        <p>Python has commenting capability for the purpose of in-code documentation. Comments start with a <code class="inline">#</code>, and Python will render the rest of the line as a comment.</p>
+        <h2>3. Python Indentation Rules</h2>
+        <p>Indentation refers to the spaces at the beginning of a code line. Where in other programming languages the indentation in code is for readability only, <b>the indentation in Python is very important</b> because it is used to define code blocks.</p>
+      </div>
+      <div class="section-title">▶ W3Schools Style Practice (Try it Yourself)</div>
+      <div class="editor-wrap">
+        <div class="editor-head"><span class="label">Task: Fix the layout spacing to resolve the IndentationError.</span><span class="label">Python 3</span></div>
+        <textarea class="code" spellcheck="false" data-initial='# Fix the indentation error below to run successfully
+if 5 > 2:
+print("Five is greater than two!")'># Fix the indentation error below to run successfully
+if 5 > 2:
+print("Five is greater than two!")</textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-reset">Reset</button>
+        <button class="btn btn-run">Run Code ▶</button>
+      </div>
+      <div class="output"><span class="ph">Click Run Code to see results.</span></div>
+      <div class="section-title">✏ Week 6 Comprehension Quiz</div>
+      <div class="quiz" data-lesson="5"></div>
+    </section>
+
+    <section class="lesson" data-lesson="6">
+      <div class="timetable">Week 7 — 4 Hours (Break 10 min/hr)</div>
+      <h1>Standard Input/Output Architecture</h1>
+      <div class="desc">
+        <h2>1. Core Python Output (<code class="inline">print()</code>)</h2>
+        <p>The Python <code class="inline">print()</code> function outputs a message to the screen. It can take multiple parameters separated by commas and supports dynamic string formatting using f-strings (<code class="inline">f"Text {variable}"</code>).</p>
+        <h2>2. Interactive Terminal Inputs (<code class="inline">input()</code>)</h2>
+        <p>Python allows for user input via the <code class="inline">input()</code> method. <b>CRITICAL:</b> The input method always reads and converts incoming values into a **String data type**. To perform mathematical operations on a user input, you must cast it explicitly using <code class="inline">int()</code> or <code class="inline">float()</code>.</p>
+      </div>
+      <div class="section-title">▶ W3Schools Style Practice (Try it Yourself)</div>
+      <div class="editor-wrap">
+        <div class="editor-head"><span class="label">Task: Learn how type casting is applied to simulated terminal inputs.</span><span class="label">Python 3</span></div>
+        <textarea class="code" spellcheck="false" data-initial='user_input_age = "23" # Mocking an input() response string
+processed_age = int(user_input_age)
+years_left = 100 - processed_age
+print(f"You will reach 100 years old in exactly {years_left} years.")'>user_input_age = "23" # Mocking an input() response string
+processed_age = int(user_input_age)
+years_left = 100 - processed_age
+print(f"You will reach 100 years old in exactly {years_left} years.")</textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-reset">Reset</button>
+        <button class="btn btn-run">Run Code ▶</button>
+      </div>
+      <div class="output"><span class="ph">Click Run Code to see results.</span></div>
+      <div class="section-title">✏ Week 7 Comprehension Quiz</div>
+      <div class="quiz" data-lesson="6"></div>
+    </section>
+
+    <section class="lesson" data-lesson="7">
+      <div class="timetable">Week 8 — 4 Hours (Break 10 min/hr)</div>
+      <h1>Conditional Logic: If...Elif...Else Structures</h1>
+      <div class="desc">
+        <h2>1. Decision Making Conditions</h2>
+        <p>Python supports the usual logical conditions from mathematics: Equals (<code class="inline">==</code>), Not Equals (<code class="inline">!=</code>), Less than (<code class="inline">&lt;</code>), Greater than (<code class="inline">&gt;</code>).</p>
+        <h2>2. Indented Branching Logic</h2>
+        <ul>
+          <li><b>if:</b> Evaluates an expression; executes code only if the condition is True.</li>
+          <li><b>elif:</b> Python's way of saying "if the previous conditions were not true, then try this condition".</li>
+          <li><b>else:</b> Catches anything which wasn't caught by the preceding conditional clauses.</li>
+        </ul>
+      </div>
+      <div class="section-title">▶ W3Schools Style Practice (Try it Yourself)</div>
+      <div class="editor-wrap">
+        <div class="editor-head"><span class="label">Task: Change the value of 'score' to test different conditional print paths.</span><span class="label">Python 3</span></div>
+        <textarea class="code" spellcheck="false" data-initial='score = 78
+if score >= 90:
+    print("Grade: A")
+elif score >= 70:
+    print("Grade: B")
+else:
+    print("Grade: F")'>score = 78
+if score >= 90:
+    print("Grade: A")
+elif score >= 70:
+    print("Grade: B")
+else:
+    print("Grade: F")</textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-reset">Reset</button>
+        <button class="btn btn-run">Run Code ▶</button>
+      </div>
+      <div class="output"><span class="ph">Click Run Code to see results.</span></div>
+      <div class="section-title">✏ Week 8 Comprehension Quiz</div>
+      <div class="quiz" data-lesson="7"></div>
+    </section>
+
+    <section class="lesson" data-lesson="8">
+      <div class="timetable">Week 9 — 4 Hours (Break 10 min/hr)</div>
+      <h1>Definite Iteration: For Loops & Range Sequences</h1>
+      <div class="desc">
+        <h2>1. Python For Loops</h2>
+        <p>A <code class="inline">for</code> loop is used for iterating over a sequence (that is either a list, a tuple, a dictionary, a set, or a string). This works more like an iterator method found in other object-oriented programming languages.</p>
+        <h2>2. The <code class="inline">range()</code> Function</h2>
+        <p>To loop through a set of code a specified number of times, we can use the built-in <code class="inline">range()</code> function. It returns a sequence of numbers, starting from 0 by default, increments by 1 (by default), and ends at a specified number (<b>exclusive</b>).</p>
+      </div>
+      <div class="section-title">▶ W3Schools Style Practice (Try it Yourself)</div>
+      <div class="editor-wrap">
+        <div class="editor-head"><span class="label">Task: Modify range parameters to check start, end, and step variations.</span><span class="label">Python 3</span></div>
+        <textarea class="code" spellcheck="false" data-initial='print("Looping from 0 to 4:")
+for i in range(5):
+    print("Default Step Item:", i)
+
+print("\nLooping from 2 to 10 with a step of 2:")
+for x in range(2, 11, 2):
+    print("Custom Step Item:", x)'>print("Looping from 0 to 4:")
+for i in range(5):
+    print("Default Step Item:", i)
+
+print("\nLooping from 2 to 10 with a step of 2:")
+for x in range(2, 11, 2):
+    print("Custom Step Item:", x)</textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-reset">Reset</button>
+        <button class="btn btn-run">Run Code ▶</button>
+      </div>
+      <div class="output"><span class="ph">Click Run Code to see results.</span></div>
+      <div class="section-title">✏ Week 9 Comprehension Quiz</div>
+      <div class="quiz" data-lesson="8"></div>
+    </section>
+
+    <section class="lesson" data-lesson="9">
+      <div class="timetable">Week 10 — 4 Hours (Break 10 min/hr)</div>
+      <h1>While Loops & Loop Controls: Break / Continue</h1>
+      <div class="desc">
+        <h2>1. The Python <code class="inline">while</code> Loop</h2>
+        <p>With the <code class="inline">while</code> loop we can execute a set of statements as long as a condition is true. <b>Remember to increment the counter variable</b>, or else the loop will continue forever, causing an infinite loop.</p>
+        <h2>2. Interruption Modifiers</h2>
+        <ul>
+          <li><b>break:</b> Can stop the loop even if the while condition is true.</li>
+          <li><b>continue:</b> Can stop the current iteration, and continue with the next loop step.</li>
+        </ul>
+      </div>
+      <div class="section-title">▶ W3Schools Style Practice (Try it Yourself)</div>
+      <div class="editor-wrap">
+        <div class="editor-head"><span class="label">Task: Trace execution flow alterations using break and continue modifiers.</span><span class="label">Python 3</span></div>
+        <textarea class="code" spellcheck="false" data-initial='print("--- Loop with BREAK at 3 ---")
+i = 1
+while i < 6:
+    if i == 3:
+        break
+    print(i)
+    i += 1
+
+print("--- Loop with CONTINUE at 3 ---")
+x = 0
+while x < 5:
+    x += 1
+    if x == 3:
+        continue
+    print(x)'>print("--- Loop with BREAK at 3 ---")
+i = 1
+while i < 6:
+    if i == 3:
+        break
+    print(i)
+    i += 1
+
+print("--- Loop with CONTINUE at 3 ---")
+x = 0
+while x < 5:
+    x += 1
+    if x == 3:
+        continue
+    print(x)</textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-reset">Reset</button>
+        <button class="btn btn-run">Run Code ▶</button>
+      </div>
+      <div class="output"><span class="ph">Click Run Code to see results.</span></div>
+      <div class="section-title">✏ Week 10 Comprehension Quiz</div>
+      <div class="quiz" data-lesson="9"></div>
+    </section>
+
+    <section class="lesson" data-lesson="10">
+      <div class="timetable">Week 11 — 4 Hours (Break 10 min/hr)</div>
+      <h1>Foundations of Functions: Definitions & Scope</h1>
+      <div class="desc">
+        <h2>1. Custom Reusable Code blocks</h2>
+        <p>A function is a block of code which only runs when it is called. You can pass data, known as parameters, into a function. A function can return data as a result.</p>
+        <h2>2. Syntax Conventions</h2>
+        <p>In Python, a function is defined using the <code class="inline">def</code> keyword, followed by the function name, parentheses containing optional parameters, and a mandatory colon with indented block logic.</p>
+      </div>
+      <div class="section-title">▶ W3Schools Style Practice (Try it Yourself)</div>
+      <div class="editor-wrap">
+        <div class="editor-head"><span class="label">Task: Define a function that computes and returns values back to the global scope.</span><span class="label">Python 3</span></div>
+        <textarea class="code" spellcheck="false" data-initial='def multiply_values(x, y):
+    return x * y
+
+# Calling the function
+result = multiply_values(8, 7)
+print("Function Return Value:", result)'>def multiply_values(x, y):
+    return x * y
+
+# Calling the function
+result = multiply_values(8, 7)
+print("Function Return Value:", result)</textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-reset">Reset</button>
+        <button class="btn btn-run">Run Code ▶</button>
+      </div>
+      <div class="output"><span class="ph">Click Run Code to see results.</span></div>
+      <div class="section-title">✏ Week 11 Comprehension Quiz</div>
+      <div class="quiz" data-lesson="10"></div>
+    </section>
+
+    <section class="lesson" data-lesson="11">
+      <div class="timetable">Week 12 — 4 Hours (Break 10 min/hr)</div>
+      <h1>Advanced Functions: Arbitrary Arguments (*args)</h1>
+      <div class="desc">
+        <h2>1. Variable-Length Parameter Structures</h2>
+        <p>If you do not know how many arguments will be passed into your function, add a <code class="inline">*</code> before the parameter name in the function definition.</p>
+        <h2>2. Tuple Packing Mechanism</h2>
+        <p>This way the function will receive a **Tuple** of arguments, and can access the items accordingly through iteration loops or direct element indexing.</p>
+      </div>
+      <div class="section-title">▶ W3Schools Style Practice (Try it Yourself)</div>
+      <div class="editor-wrap">
+        <div class="editor-head"><span class="label">Task: Call the function with an arbitrary number of parameters.</span><span class="label">Python 3</span></div>
+        <textarea class="code" spellcheck="false" data-initial='def list_students(*students):
+    print("Arguments packed into tuple:", students)
+    for student in students:
+        print("Enrolled Student Name:", student)
+
+list_students("Alice", "Bob", "Charlie", "David")'>def list_students(*students):
+    print("Arguments packed into tuple:", students)
+    for student in students:
+        print("Enrolled Student Name:", student)
+
+list_students("Alice", "Bob", "Charlie", "David")</textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-reset">Reset</button>
+        <button class="btn btn-run">Run Code ▶</button>
+      </div>
+      <div class="output"><span class="ph">Click Run Code to see results.</span></div>
+      <div class="section-title">✏ Week 12 Comprehension Quiz</div>
+      <div class="quiz" data-lesson="11"></div>
+    </section>
+
+    <section class="lesson" data-lesson="12">
+      <div class="timetable">Week 13 — 4 Hours (Break 10 min/hr)</div>
+      <h1>Python Modules: math, datetime, & random</h1>
+      <div class="desc">
+        <h2>1. What is a Module?</h2>
+        <p>Consider a module to be the same as a code library. A file containing a set of functions you want to include in your application using the <code class="inline">import</code> statement.</p>
+        <h2>2. Core System Modules</h2>
+        <ul>
+          <li><b>math:</b> Extends calculation capabilities with specialized formulas (e.g., <code class="inline">math.sqrt()</code>, <code class="inline">math.pi</code>).</li>
+          <li><b>datetime:</b> Implements time tracking, timestamp manipulation, and date calculations.</li>
+          <li><b>random:</b> Built-in engine to generate pseudo-random integer values or choices.</li>
+        </ul>
+      </div>
+      <div class="section-title">▶ W3Schools Style Practice (Try it Yourself)</div>
+      <div class="editor-wrap">
+        <div class="editor-head"><span class="label">Task: Run the script to check mathematical computations and system clock values.</span><span class="label">Python 3</span></div>
+        <textarea class="code" spellcheck="false" data-initial='import math
+import random
+from datetime import datetime
+
+print("Square Root of 225:", math.sqrt(225))
+print("Random Number between 1 and 50:", random.randint(1, 50))
+print("Current Timestamp:", datetime.now())'>import math
+import random
+from datetime import datetime
+
+print("Square Root of 225:", math.sqrt(225))
+print("Random Number between 1 and 50:", random.randint(1, 50))
+print("Current Timestamp:", datetime.now())</textarea>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-reset">Reset</button>
+        <button class="btn btn-run">Run Code ▶</button>
+      </div>
+      <div class="output"><span class="ph">Click Run Code to see results.</span></div>
+      <div class="section-title">✏ Week 13 Comprehension Quiz</div>
+      <div class="quiz" data-lesson="12"></div>
+    </section>
+
+    <footer>
+      AI Department Engineering Frameworks © 2026. <br>
+      Python runtime interpretation engine executes locally within browser windows via client-side WebAssembly (Pyodide).
+    </footer>
+  </main>
+
+  <script>
+    /* ── W3SCHOOLS COMPREHENSIVE QUIZ REPOSITORY ── */
+    const QUIZZES = {
+      0: [{ q: "Which core programming language paradigm executes code line-by-line using an active engine runtime environment?", options: ["Compilation System", "Interpretation System", "Data Caching Method", "Requirement Matrix Modality"], answer: 1, explain: "Interpreters evaluate and execute code line by line, allowing higher agility during development loops." }],
+      1: [{ q: "What underlying client technology enables web clients to run full Python runtimes inside standard browsers without remote servers?", options: ["NodeJS Server APIs", "WebAssembly (WASM)", "Google Colab Remote Shells", "System Binary Installers"], answer: 1, explain: "WebAssembly allows native ports of low-level runtimes (like Pyodide) to parse scripts directly within client browsers." }],
+      2: [{ q: "What occurs if you assign a fresh data string to an existing variable that currently holds an integer?", options: ["An explicit VariableCrash error is raised", "Python alters the data value type dynamically", "The script is blocked by static type verification", "The memory engine clones the integer value"], answer: 1, explain: "Python variables are dynamically typed and can change type automatically upon re-assignment." }],
+      3: [{ q: "What is the evaluated output value returned by the expression code statement: 14 // 4?", options: ["3.5", "2", "3", "4"], answer: 2, explain: "The // operator performs floor division, rounding down the quotient to the nearest whole number." }],
+      4: [{ q: "Which of the following lines represents a correctly defined Python complex number format?", options: ["x = 5 + 3i", "x = complex(5, 3x)", "x = 5 + 3j", "x = complex_type(5)"], answer: 2, explain: "Python explicitly reserves the 'j' flag suffix to represent imaginary parts within complex number variables." }],
+      5: [{ q: "What exception code error triggers if your statement blocks are misaligned within a conditional structural block?", options: ["AlignmentError", "SyntaxMismatch", "IndentationError", "ScopeCompilationException"], answer: 2, explain: "Python uses strict indentation spaces rather than brackets to mark blocks; misalignments throw an IndentationError." }],
+      6: [{ q: "What core data type does the built-in terminal function input() return by default?", options: ["Integer (int)", "Float number (float)", "String array (str)", "Boolean switch (bool)"], answer: 2, explain: "The input() function always captures terminal keystroke records as a standard String text type." }],
+      7: [{ q: "Which keyword statement provides a secondary conditional branch if the preceding conditions evaluate to False?", options: ["else if", "elif", "else:", "case:"], answer: 1, explain: "Python consolidates cascading branch conditions using the explicitly short 'elif' statement." }],
+      8: [{ q: "What value is generated at the end of the step sequence declared via range(1, 6)?", options: ["6", "5", "1", "0"], answer: 1, explain: "The range(start, stop) function sequence generation is exclusive of the upper limit value, stopping at 5." }],
+      9: [{ q: "Which control keyword completely terminates a loop sequence prematurely and forces execution to step out of the block?", options: ["continue", "pass", "break", "exit()"], answer: 2, explain: "The break command halts loop iteration loops instantly and jumps past the loop structure block entirely." }],
+      10: [{ q: "Which keyword acts as the declaration marker to introduce a user-defined function block?", options: ["function", "def", "declare", "routine"], answer: 1, explain: "Python functions are always initialized via the def keyword, which stands for define." }],
+      11: [{ q: "When parsing positional parameters via a variable-length *args token, what sequence collection does the function scope receive?", options: ["Mutable List", "Immutable Tuple", "Key-Value Dictionary", "Unindexed Set Collection"], answer: 1, explain: "An asterisk parameter packs incoming positional parameters into an immutable Tuple sequence array." }],
+      12: [{ q: "Which module library contains standard built-in functions to evaluate numerical operations like math.sqrt()?", options: ["datetime", "random", "math", "sys"], answer: 2, explain: "The 'math' library contains system structures to handle trigonometric and specialized real number calculations." }]
+    };
+
+    let pyodideInstance = null;
+    let completedLessons = new Set();
+
+    /* ── PROGRESS STORAGE PERSISTENCE ── */
+    function loadProgress() {
+      const saved = localStorage.getItem("w3_python_curriculum_progress");
+      if (saved) {
+        try { completedLessons = new Set(JSON.parse(saved)); } catch(e) { completedLessons = new Set(); }
+      }
+      renderProgressUI();
+    }
+
+    function saveProgressTracking(lessonIdx) {
+      completedLessons.add(Number(lessonIdx));
+      localStorage.setItem("w3_python_curriculum_progress", JSON.stringify([...completedLessons]));
+      renderProgressUI();
+    }
+
+    function renderProgressUI() {
+      const total = Object.keys(QUIZZES).length;
+      const currentCount = completedLessons.size;
+      document.getElementById("progNum").textContent = currentCount;
+      const pct = (currentCount / total) * 100;
+      document.getElementById("progFill").style.width = pct + "%";
+
+      document.querySelectorAll("#nav a").forEach(link => {
+        const idx = Number(link.dataset.lesson);
+        if (completedLessons.has(idx)) link.classList.add("done");
+        else link.classList.remove("done");
+      });
+    }
+
+    /* ── PYODIDE RUNTIME COMPILATION ── */
+    async function initPyodideRuntime() {
+      const statusText = document.getElementById("statusText");
+      const dot = document.getElementById("dot");
+      try {
+        pyodideInstance = await loadPyodide();
+        statusText.textContent = "Python 3 Engine Active (Pyodide WASM Ready)";
+        dot.classList.add("ready");
+      } catch (err) {
+        statusText.textContent = "Initialization Failed: " + err;
+      }
+    }
+
+    async function runCodeExecution(textarea, outputElement) {
+      if (!pyodideInstance) {
+        outputElement.innerHTML = '<span class="err">Please wait for Python WASM runtime deployment.</span>';
+        return;
+      }
+      outputElement.innerHTML = '<span class="ph">Compiling source code execution tree...</span>';
+      const codeString = textarea.value;
+
+      try {
+        pyodideInstance.runPython(`
+          import sys, io
+          _output_buffer = io.StringIO()
+          sys.stdout = _output_buffer
+          sys.stderr = _output_buffer
+        `);
+
+        await pyodideInstance.runPythonAsync(codeString);
+        const capturedOutput = pyodideInstance.runPython("_output_buffer.getvalue()");
+        outputElement.innerHTML = '<span class="ok">✓ Execution Successful:</span>\n' + escapeHtml(capturedOutput || "(No stdout log generated)");
+      } catch (err) {
+        outputElement.innerHTML = '<span class="err">✗ Runtime Error Tracked:</span>\n<span class="err">' + escapeHtml(err.message || err) + '</span>';
+      } finally {
+        pyodideInstance.runPython(`
+          sys.stdout = sys.__stdout__
+          sys.stderr = sys.__stderr__
+        `);
+      }
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    /* ── DYNAMIC GENERATION OF QUIZZES ── */
+    function buildQuizSections() {
+      Object.keys(QUIZZES).forEach(lessonKey => {
+        const quizContainer = document.querySelector(`.quiz[data-lesson="${lessonKey}"]`);
+        if (!quizContainer) return;
+
+        QUIZZES[lessonKey].forEach((quizItem, qIdx) => {
+          const card = document.createElement("div");
+          card.className = "quiz-card";
+
+          const questionTitle = document.createElement("div");
+          questionTitle.className = "quiz-q";
+          questionTitle.innerHTML = `<span class="qnum">Q.</span>${quizItem.q}`;
+          card.appendChild(questionTitle);
+
+          quizItem.options.forEach((optText, oIdx) => {
+            const label = document.createElement("label");
+            label.className = "opt";
+            label.innerHTML = `<input type="radio" name="q_${lessonKey}_${qIdx}" value="${oIdx}"> <span>${escapeHtml(optText)}</span>`;
+            
+            label.querySelector("input").addEventListener("change", () => {
+              evaluateQuizAnswer(lessonKey, qIdx, oIdx, card);
+            });
+            card.appendChild(label);
+          });
+
+          const feedback = document.createElement("div");
+          feedback.className = "quiz-feedback";
+          card.appendChild(feedback);
+          quizContainer.appendChild(card);
+        });
+      });
+    }
+
+    function evaluateQuizAnswer(lessonKey, qIdx, selectedIdx, cardElement) {
+      const itemData = QUIZZES[lessonKey][qIdx];
+      const feedbackBlock = cardElement.querySelector(".quiz-feedback");
+      const optionsElements = cardElement.querySelectorAll(".opt");
+
+      optionsElements.forEach((el, index) => {
+        el.classList.remove("correct", "wrong");
+        if (index === itemData.answer) el.classList.add("correct");
+        else if (index === selectedIdx) el.classList.add("wrong");
+      });
+
+      if (selectedIdx === itemData.answer) {
+        feedbackBlock.className = "quiz-feedback ok";
+        feedbackBlock.textContent = `Correct! 🎉 ${itemData.explain}`;
+        saveProgressTracking(lessonKey);
+      } else {
+        feedbackBlock.className = "quiz-feedback no";
+        feedbackBlock.textContent = "Incorrect option choice. Re-read the curriculum specifications above and try again.";
+      }
+    }
+
+    /* ── USER INTERACTION BINDINGS ── */
+    function bindInteractions() {
+      const navLinks = document.querySelectorAll("#nav a");
+      const lessons = document.querySelectorAll(".lesson");
+
+      navLinks.forEach(link => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          navLinks.forEach(l => l.classList.remove("active"));
+          lessons.forEach(s => s.classList.remove("active"));
+
+          link.classList.add("active");
+          const targetLessonIdx = link.dataset.lesson;
+          document.querySelector(`.lesson[data-lesson="${targetLessonIdx}"]`).classList.add("active");
+        });
+      });
+
+      document.querySelectorAll(".lesson").forEach(lessonSection => {
+        const txtArea = lessonSection.querySelector("textarea.code");
+        const outBox = lessonSection.querySelector(".output");
+        
+        lessonSection.querySelector(".btn-run").addEventListener("click", () => {
+          runCodeExecution(txtArea, outBox);
+        });
+
+        lessonSection.querySelector(".btn-reset").addEventListener("click", () => {
+          txtArea.value = txtArea.dataset.initial;
+          outBox.innerHTML = '<span class="ph">Editor inputs restored. Run code execution routine again.</span>';
+        });
+      });
+
+      document.getElementById("resetProgress").addEventListener("click", () => {
+        if (confirm("Reset all tracked week progress markers across this system?")) {
+          completedLessons.clear();
+          localStorage.removeItem("w3_python_curriculum_progress");
+          renderProgressUI();
+          document.querySelectorAll(".quiz-feedback").forEach(f => f.textContent = "");
+          document.querySelectorAll(".opt").forEach(o => o.classList.remove("correct", "wrong"));
+          document.querySelectorAll("input[type='radio']").forEach(r => r.checked = false);
+        }
+      });
+    }
+
+    /* ── SYSTEM ENTRY LAUNCH ── */
+    window.addEventListener("DOMContentLoaded", () => {
+      buildQuizSections();
+      bindInteractions();
+      loadProgress();
+      initPyodideRuntime();
+    });
+  </script>
+</body>
+</html>
